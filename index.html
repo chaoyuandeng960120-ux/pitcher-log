@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>投手訓練紀錄</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin: 8px 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 0.8rem;
+      padding: 6px 10px;
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      font-size: 0.75rem;
+      padding: 4px 8px;
+    }
+    .log-item {
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .log-item:first-child { border-top: none; padding-top: 0; }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      background: #0ea5e922;
+      color: var(--accent);
+      border: 1px solid #0ea5e955;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .log-meta {
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .log-notes {
+      font-size: 0.84rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.9rem;
+      padding: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>
+      <span>⚾ 投手訓練紀錄</span>
+      <button class="btn-secondary" id="exportBtn">匯出 CSV</button>
+    </h1>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value" id="weekPitches">0</div>
+        <div class="stat-label">近 7 天總球數</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalPitches">0</div>
+        <div class="stat-label">累計總球數</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="maxVelo">-</div>
+        <div class="stat-label">最高球速 (km/h)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="logForm" class="grid">
+        <div>
+          <label for="date">日期</label>
+          <input type="date" id="date" required />
+        </div>
+        <div>
+          <label for="type">訓練類型</label>
+          <select id="type">
+            <option value="牛棚">牛棚</option>
+            <option value="傳接球">傳接球</option>
+            <option value="實戰 / 模擬賽">實戰 / 模擬賽</option>
+            <option value="重訓 / 體能">重訓 / 體能</option>
+            <option value="恢復 / 伸展">恢復 / 伸展</option>
+          </select>
+        </div>
+        <div>
+          <label for="pitches">球數</label>
+          <input type="number" id="pitches" min="0" placeholder="例：35" />
+        </div>
+        <div>
+          <label for="rpe">RPE 疲勞度 (1-10)</label>
+          <input type="number" id="rpe" min="1" max="10" placeholder="例：7" />
+        </div>
+        <div>
+          <label for="avgVelo">均速 (km/h)</label>
+          <input type="number" id="avgVelo" step="0.1" placeholder="選填" />
+        </div>
+        <div>
+          <label for="maxVeloInput">最高球速 (km/h)</label>
+          <input type="number" id="maxVeloInput" step="0.1" placeholder="選填" />
+        </div>
+        <div class="full">
+          <label for="notes">機制 / 手臂感覺 / 備註</label>
+          <textarea id="notes" placeholder="例：前腳支撐感不錯、滑球出手點偶爾偏高、隔天肩膀無異常痠痛..."></textarea>
+        </div>
+        <div class="full">
+          <button type="submit" style="width:100%;">新增紀錄</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div id="logList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pitcher_training_logs_v1';
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    const dateInput = document.getElementById('date');
+    dateInput.value = new Date().toISOString().split('T')[0];
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      render();
+    }
+
+    function render() {
+      // Sort newest first
+      logs.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      const now = new Date();
+      const sevenDaysAgo = new Date(now);
+      sevenDaysAgo.setDate(now.getDate() - 6);
+      const sevenDaysStr = sevenDaysAgo.toISOString().split('T')[0];
+
+      let totalPitches = 0;
+      let weekPitches = 0;
+      let maxVelo = 0;
+
+      logs.forEach(item => {
+        const p = Number(item.pitches) || 0;
+        totalPitches += p;
+        if (item.date >= sevenDaysStr) weekPitches += p;
+        if (item.maxVelo && Number(item.maxVelo) > maxVelo) {
+          maxVelo = Number(item.maxVelo);
+        }
+      });
+
+      document.getElementById('weekPitches').textContent = weekPitches;
+      document.getElementById('totalPitches').textContent = totalPitches;
+      document.getElementById('maxVelo').textContent = maxVelo > 0 ? maxVelo.toFixed(1) : '-';
+
+      const listEl = document.getElementById('logList');
+      if (logs.length === 0) {
+        listEl.innerHTML = '<div class="empty">還沒有紀錄，從上面新增第一筆吧。</div>';
+        return;
+      }
+
+      listEl.innerHTML = logs.map(item => {
+        const metrics = [];
+        if (item.pitches) metrics.push(`球數 ${item.pitches}`);
+        if (item.avgVelo) metrics.push(`均速 ${item.avgVelo} km/h`);
+        if (item.maxVelo) metrics.push(`極速 ${item.maxVelo} km/h`);
+        if (item.rpe) metrics.push(`RPE ${item.rpe}/10`);
+
+        return `
+          <div class="log-item">
+            <div class="log-header">
+              <div>
+                <strong>${item.date}</strong>
+                <span class="badge">${item.type}</span>
+              </div>
+              <button class="btn-danger" onclick="deleteLog(${item.id})">刪除</button>
+            </div>
+            ${metrics.length ? `<div class="log-meta">${metrics.join(' · ')}</div>` : ''}
+            ${item.notes ? `<div class="log-notes">${escapeHtml(item.notes)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    window.deleteLog = function(id) {
+      if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+      logs = logs.filter(item => item.id !== id);
+      saveLogs();
+    };
+
+    document.getElementById('logForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newLog = {
+        id: Date.now(),
+        date: document.getElementById('date').value,
+        type: document.getElementById('type').value,
+        pitches: document.getElementById('pitches').value,
+        rpe: document.getElementById('rpe').value,
+        avgVelo: document.getElementById('avgVelo').value,
+        maxVelo: document.getElementById('maxVeloInput').value,
+        notes: document.getElementById('notes').value.trim()
+      };
+      logs.push(newLog);
+      saveLogs();
+      e.target.reset();
+      dateInput.value = new Date().toISOString().split('T')[0];
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      if (logs.length === 0) {
+        alert('目前沒有資料可以匯出。');
+        return;
+      }
+      const headers = ['日期', '類型', '球數', '均速(km/h)', '最高球速(km/h)', 'RPE', '備註'];
+      const rows = logs.map(l => [
+        l.date, l.type, l.pitches, l.avgVelo, l.maxVelo, l.rpe,
+        `"${(l.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pitcher_logs_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>
