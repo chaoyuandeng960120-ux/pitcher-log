@@ -2,341 +2,1351 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>投手訓練紀錄</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>⚾ 投手訓練與運科日誌</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
+      --bg: #0b1120;
+      --card: #151e32;
+      --card-sub: #1c2740;
+      --border: #283654;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --danger: #ef4444;
-      --border: #334155;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
+      padding: 0 0 80px 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
     }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
     }
-    h1 {
-      font-size: 1.5rem;
-      margin: 8px 0 16px;
+    .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 10px;
     }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
-    .stat-value {
-      font-size: 1.4rem;
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
       font-weight: 700;
-      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .stat-label {
-      font-size: 0.78rem;
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+    }
+    .swipe-hint {
+      text-align: center;
+      font-size: 11px;
       color: var(--muted);
       margin-top: 4px;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
-    .full { grid-column: 1 / -1; }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-bar input[type="date"] {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+    }
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 12px;
       color: var(--muted);
       margin-bottom: 4px;
     }
     input, select, textarea {
       width: 100%;
-      padding: 10px;
-      border-radius: 8px;
+      background: #0d1424;
       border: 1px solid var(--border);
-      background: #0f172a;
       color: var(--text);
-      font-size: 0.95rem;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-family: inherit;
     }
-    textarea { resize: vertical; min-height: 64px; }
-    button {
-      background: var(--accent);
-      color: #0f172a;
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { min-height: 62px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .field { margin-bottom: 8px; }
+    .btn {
+      width: 100%;
       border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
       font-weight: 700;
-      font-size: 0.95rem;
       cursor: pointer;
+      transition: 0.15s;
     }
-    button:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      font-size: 0.8rem;
-      padding: 6px 10px;
-    }
-    .btn-danger {
-      background: transparent;
-      color: var(--danger);
-      border: 1px solid var(--danger);
-      font-size: 0.75rem;
-      padding: 4px 8px;
-    }
-    .log-item {
-      border-top: 1px solid var(--border);
-      padding: 12px 0;
-    }
-    .log-item:first-child { border-top: none; padding-top: 0; }
-    .log-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .badge {
-      background: #0ea5e922;
-      color: var(--accent);
-      border: 1px solid #0ea5e955;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-primary:active { background: var(--accent-dark); }
+    .btn-sub {
+      background: var(--card-sub);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+      cursor: pointer;
       font-weight: 600;
     }
-    .log-meta {
-      font-size: 0.88rem;
-      color: var(--text);
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-edit {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .item-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .item-box {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
       margin-bottom: 4px;
     }
-    .log-notes {
-      font-size: 0.84rem;
-      color: var(--muted);
-      white-space: pre-wrap;
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
     }
-    .empty {
-      color: var(--muted);
+    .badge-green { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-yellow { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .badge-purple { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .item-meta { font-size: 13px; color: #e2e8f0; }
+    .item-note { font-size: 12px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      background: #0d1424;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip input { width: auto; margin: 0; padding: 0; }
+    .ai-box {
+      background: linear-gradient(145deg, #13213c, #181a33);
+      border: 1px solid #334e80;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .ai-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      color: var(--purple);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .alert-line {
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .alert-warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
+    .alert-ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
       text-align: center;
-      font-size: 0.9rem;
-      padding: 16px 0;
     }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .chart-wrap {
+      width: 100%;
+      background: #0d1424;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    canvas { width: 100%; height: 190px; display: block; }
+    .chart-tabs { display: flex; gap: 6px; }
+    .chart-tab {
+      background: #0d1424;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chart-tab.active { background: var(--accent); color: #082f49; border-color: var(--accent); font-weight: 700; }
+    video { width: 100%; border-radius: 8px; margin-top: 6px; background: #000; max-height: 240px; }
+    .video-link { color: var(--accent); text-decoration: none; font-size: 13px; word-break: break-all; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0ea5e9;
+      color: #082f49;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+    .section-toggle {
+      font-size: 12px;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .muted-small { font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
+  <div class="header">
+    <div class="header-top">
+      <h1>⚾ 投手訓練與運科日誌</h1>
+      <button class="btn-ghost" onclick="exportCSV()">匯出 CSV</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-daily" onclick="switchPage('daily')">📝 當日整合紀錄</button>
+      <button class="tab-btn" id="tab-stats" onclick="switchPage('stats')">📈 累積數據與 AI</button>
+    </div>
+    <div class="swipe-hint">左右滑動畫面即可切換「當日紀錄」與「累積數據」</div>
+  </div>
+
   <div class="container">
-    <h1>
-      <span>⚾ 投手訓練紀錄</span>
-      <button class="btn-secondary" id="exportBtn">匯出 CSV</button>
-    </h1>
+    <!-- ================= PAGE 1: 當日整合紀錄 ================= -->
+    <div class="page active" id="page-daily">
+      <!-- 日期選擇 -->
+      <div class="card">
+        <div class="date-bar">
+          <button class="btn-sub" onclick="shiftDate(-1)">◀ 前一天</button>
+          <input type="date" id="currentDate" onchange="loadDay()" />
+          <button class="btn-sub" onclick="shiftDate(1)">後一天 ▶</button>
+        </div>
+        <div class="muted-small" style="text-align:center; margin-top:6px;" id="daySummaryLine">今日尚未有紀錄</div>
+      </div>
 
-    <div class="stats">
-      <div class="stat-card">
-        <div class="stat-value" id="weekPitches">0</div>
-        <div class="stat-label">近 7 天總球數</div>
+      <!-- 1. 投球訓練 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🔥 投球訓練</h3>
+          <span class="badge" id="pitchCountBadge">0 筆 / 0 球</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>訓練類型</label>
+            <select id="pType">
+              <option>牛棚</option>
+              <option>傳接球 / Long Toss</option>
+              <option>實戰 / Live BP</option>
+              <option>比賽登板</option>
+              <option>恢復投球</option>
+            </select>
+          </div>
+          <div>
+            <label>球數</label>
+            <input type="number" id="pCount" placeholder="例：35" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>RPE (1-10)</label>
+            <input type="number" id="pRpe" min="1" max="10" placeholder="例：7" />
+          </div>
+          <div>
+            <label>均速 (km/h)</label>
+            <input type="number" step="0.1" id="pAvgV" placeholder="選填" />
+          </div>
+          <div>
+            <label>極速 (km/h)</label>
+            <input type="number" step="0.1" id="pMaxV" placeholder="選填" />
+          </div>
+        </div>
+        <div class="field">
+          <label>機制 / 球種 / 手臂感覺備註</label>
+          <textarea id="pNote" placeholder="例：前腳支撐穩定、滑球出手點偶爾偏高、肩肘無不適..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="pSubmitBtn" onclick="savePitch()">＋ 新增投球紀錄</button>
+        <div class="item-list" id="pitchList"></div>
       </div>
-      <div class="stat-card">
-        <div class="stat-value" id="totalPitches">0</div>
-        <div class="stat-label">累計總球數</div>
+
+      <!-- 2. 技術訓練 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🧤 技術訓練（守備 / 暗號）</h3>
+          <span class="badge badge-green" id="techCountBadge">0 筆</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>技術項目</label>
+            <select id="tType">
+              <option>投手守備 (PFP)</option>
+              <option>暗號與配球練習</option>
+              <option>牽制 / 控跑者</option>
+              <option>補位 / 夾殺配合</option>
+              <option>投球機制鑽探 (Drills)</option>
+              <option>其他技術訓練</option>
+            </select>
+          </div>
+          <div>
+            <label>時間 (分鐘)</label>
+            <input type="number" id="tMin" placeholder="例：30" />
+          </div>
+        </div>
+        <div class="field">
+          <label>練習內容 / 細節檢討</label>
+          <textarea id="tNote" placeholder="例：一壘補位啟動速度、暗號搖頭節奏與投球時計搭配..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="tSubmitBtn" onclick="saveTech()">＋ 新增技術訓練</button>
+        <div class="item-list" id="techList"></div>
       </div>
-      <div class="stat-card">
-        <div class="stat-value" id="maxVelo">-</div>
-        <div class="stat-label">最高球速 (km/h)</div>
+
+      <!-- 3. 重量訓練 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🏋️ 重量訓練課表</h3>
+          <span class="badge badge-purple" id="liftCountBadge">0 項</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>訓練週期</label>
+            <select id="lPhase">
+              <option>肌肥大期</option>
+              <option>最大肌力期</option>
+              <option>爆發力轉換期</option>
+              <option>賽季維持期</option>
+              <option>減量 / 恢復期</option>
+            </select>
+          </div>
+          <div>
+            <label>動作項目</label>
+            <input type="text" id="lName" placeholder="例：硬舉 / 啞鈴臥推" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>組數</label>
+            <input type="number" id="lSets" placeholder="例：5" />
+          </div>
+          <div>
+            <label>次數</label>
+            <input type="text" id="lReps" placeholder="例：3" />
+          </div>
+          <div>
+            <label>重量 (kg)</label>
+            <input type="text" id="lWeight" placeholder="例：170" />
+          </div>
+        </div>
+        <div class="field">
+          <label>RPE / 動作備註</label>
+          <input type="text" id="lNote" placeholder="例：RPE 8，向心速度維持不錯" />
+        </div>
+        <button class="btn btn-primary" id="lSubmitBtn" onclick="saveLift()">＋ 新增重訓項目</button>
+        <div class="item-list" id="liftList"></div>
+      </div>
+
+      <!-- 4. 投球影片紀錄 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🎥 投球影片紀錄</h3>
+          <span class="badge badge-yellow" id="videoCountBadge">0 部</span>
+        </div>
+        <div class="field">
+          <label>影片標題 / 視角</label>
+          <input type="text" id="vTitle" placeholder="例：牛棚正面視角 - 直球與滑球" />
+        </div>
+        <div class="field">
+          <label>雲端連結（Google 雲端硬碟 / YouTube 等，可長期保存）</label>
+          <input type="url" id="vUrl" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label>或從手機選影片即時預覽（僅供當下檢視，重整不會存檔）</label>
+          <input type="file" id="vFile" accept="video/*" onchange="previewLocalVideo(event)" />
+          <div id="vLocalPreviewWrap"></div>
+        </div>
+        <div class="field">
+          <label>影片重點備註 / 時間戳記</label>
+          <textarea id="vNote" placeholder="例：0:12 前腳落地偏早、0:35 這顆直球手臂路徑很順..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="vSubmitBtn" onclick="saveVideo()">＋ 新增影片紀錄</button>
+        <div class="item-list" id="videoList"></div>
+      </div>
+
+      <!-- 5. 營養攝取紀錄與缺口分析 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🍱 營養攝取與缺口分析</h3>
+          <button class="btn-sub" onclick="saveNutrition()">儲存營養</button>
+        </div>
+        <div class="field">
+          <label>早餐</label>
+          <input type="text" id="nBreak" placeholder="例：蛋餅、無糖高蛋白豆漿、香蕉" />
+          <div class="chip-row">
+            <label class="chip"><input type="checkbox" id="nBreakP" /> 蛋白質</label>
+            <label class="chip"><input type="checkbox" id="nBreakC" /> 碳水</label>
+            <label class="chip"><input type="checkbox" id="nBreakV" /> 蔬果</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>午餐</label>
+          <input type="text" id="nLunch" placeholder="例：雞腿便當飯多、燙青菜" />
+          <div class="chip-row">
+            <label class="chip"><input type="checkbox" id="nLunchP" /> 蛋白質</label>
+            <label class="chip"><input type="checkbox" id="nLunchC" /> 碳水</label>
+            <label class="chip"><input type="checkbox" id="nLunchV" /> 蔬果</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>晚餐</label>
+          <input type="text" id="nDinner" placeholder="例：牛排、地瓜、花椰菜" />
+          <div class="chip-row">
+            <label class="chip"><input type="checkbox" id="nDinnerP" /> 蛋白質</label>
+            <label class="chip"><input type="checkbox" id="nDinnerC" /> 碳水</label>
+            <label class="chip"><input type="checkbox" id="nDinnerV" /> 蔬果</label>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>訓練後補給 / 加餐</label>
+            <input type="text" id="nSnack" placeholder="例：濃豆漿 + 吐司果醬" />
+          </div>
+          <div>
+            <label>今日飲水量 (ml)</label>
+            <input type="number" id="nWater" placeholder="例：2500" />
+          </div>
+        </div>
+        <div id="nutritionAnalysis"></div>
+      </div>
+
+      <!-- 6. 智慧運動科學 AI 評估與提問 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🧠 智慧運動科學 AI（當日評估 & 隔日建議）</h3>
+          <button class="btn-sub" onclick="renderDailyAI()">重新分析</button>
+        </div>
+        <div id="dailyAIBox" class="ai-box"></div>
+        <div class="field" style="margin-top:12px;">
+          <label>額外詢問 AI 訓練問題（會自動結合今日與近期數據）</label>
+          <textarea id="aiQuestion" placeholder="例：明天要投牛棚，今天做完重訓下肢有點緊，暖身要怎麼調整？"></textarea>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-primary" onclick="askDailyAI()">獲得即時運科建議</button>
+          <button class="btn btn-sub" onclick="copyAIPrompt()">複製完整提問去問 AI</button>
+        </div>
+        <div id="aiAnswerBox"></div>
       </div>
     </div>
 
-    <div class="card">
-      <form id="logForm" class="grid">
-        <div>
-          <label for="date">日期</label>
-          <input type="date" id="date" required />
+    <!-- ================= PAGE 2: 累積數據與 AI 總覽 ================= -->
+    <div class="page" id="page-stats">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="stat7Pitches">0</div>
+          <div class="stat-lbl">近 7 天總球數</div>
         </div>
-        <div>
-          <label for="type">訓練類型</label>
-          <select id="type">
-            <option value="牛棚">牛棚</option>
-            <option value="傳接球">傳接球</option>
-            <option value="實戰 / 模擬賽">實戰 / 模擬賽</option>
-            <option value="重訓 / 體能">重訓 / 體能</option>
-            <option value="恢復 / 伸展">恢復 / 伸展</option>
-          </select>
+        <div class="stat-card">
+          <div class="stat-val" id="statAllPitches">0</div>
+          <div class="stat-lbl">累計總球數</div>
         </div>
-        <div>
-          <label for="pitches">球數</label>
-          <input type="number" id="pitches" min="0" placeholder="例：35" />
+        <div class="stat-card">
+          <div class="stat-val" id="statMaxVelo">-</div>
+          <div class="stat-lbl">歷史最高球速</div>
         </div>
-        <div>
-          <label for="rpe">RPE 疲勞度 (1-10)</label>
-          <input type="number" id="rpe" min="1" max="10" placeholder="例：7" />
-        </div>
-        <div>
-          <label for="avgVelo">均速 (km/h)</label>
-          <input type="number" id="avgVelo" step="0.1" placeholder="選填" />
-        </div>
-        <div>
-          <label for="maxVeloInput">最高球速 (km/h)</label>
-          <input type="number" id="maxVeloInput" step="0.1" placeholder="選填" />
-        </div>
-        <div class="full">
-          <label for="notes">機制 / 手臂感覺 / 備註</label>
-          <textarea id="notes" placeholder="例：前腳支撐感不錯、滑球出手點偶爾偏高、隔天肩膀無異常痠痛..."></textarea>
-        </div>
-        <div class="full">
-          <button type="submit" style="width:100%;">新增紀錄</button>
-        </div>
-      </form>
-    </div>
+      </div>
 
-    <div class="card">
-      <div id="logList"></div>
+      <!-- 折線圖 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📈 訓練趨勢折線圖</h3>
+          <div class="chart-tabs">
+            <button class="chart-tab active" data-metric="pitches" onclick="setChartMetric('pitches')">球數</button>
+            <button class="chart-tab" data-metric="maxV" onclick="setChartMetric('maxV')">最高球速</button>
+            <button class="chart-tab" data-metric="rpe" onclick="setChartMetric('rpe')">平均 RPE</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="trendChart" width="600" height="220"></canvas>
+        </div>
+        <div class="muted-small" style="margin-top:6px;">顯示最近 14 個有紀錄的訓練日走勢</div>
+      </div>
+
+      <!-- 累積 AI 統整 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🧠 智慧運動科學 AI 累積統整</h3>
+          <button class="btn-sub" onclick="copySummaryPrompt()">複製總覽提問</button>
+        </div>
+        <div id="overallAIBox" class="ai-box"></div>
+      </div>
+
+      <!-- 條列式歷史紀錄 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📋 歷史訓練條列（點選可跳回編輯）</h3>
+          <span class="badge" id="daysCountBadge">0 天</span>
+        </div>
+        <div class="item-list" id="historyList"></div>
+      </div>
     </div>
   </div>
 
+  <div class="toast" id="toast">已儲存</div>
+
   <script>
-    const STORAGE_KEY = 'pitcher_training_logs_v1';
-    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const STORAGE_KEY = 'pitcher_log_v2_days';
+    const OLD_KEY_CANDIDATES = ['pitcherLogs', 'pitcher_logs', 'logs'];
+    let db = {};
+    let chartMetric = 'pitches';
+    let editState = { pitch: -1, tech: -1, lift: -1, video: -1 };
+    let localPreviewBlobUrl = null;
 
-    const dateInput = document.getElementById('date');
-    dateInput.value = new Date().toISOString().split('T')[0];
-
-    function saveLogs() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-      render();
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
-    function render() {
-      // Sort newest first
-      logs.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
 
-      const now = new Date();
-      const sevenDaysAgo = new Date(now);
-      sevenDaysAgo.setDate(now.getDate() - 6);
-      const sevenDaysStr = sevenDaysAgo.toISOString().split('T')[0];
+    function emptyDay() {
+      return {
+        pitches: [],
+        techs: [],
+        lifts: [],
+        videos: [],
+        nutrition: {
+          breakText: '', breakP: false, breakC: false, breakV: false,
+          lunchText: '', lunchP: false, lunchC: false, lunchV: false,
+          dinnerText: '', dinnerP: false, dinnerC: false, dinnerV: false,
+          snack: '', water: ''
+        }
+      };
+    }
 
-      let totalPitches = 0;
-      let weekPitches = 0;
-      let maxVelo = 0;
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { db = JSON.parse(raw) || {}; } catch (e) { db = {}; }
+      }
+      // 嘗試自動匯入第一版舊紀錄（若有）
+      if (Object.keys(db).length === 0) {
+        for (const k of OLD_KEY_CANDIDATES) {
+          const oldRaw = localStorage.getItem(k);
+          if (!oldRaw) continue;
+          try {
+            const arr = JSON.parse(oldRaw);
+            if (Array.isArray(arr) && arr.length > 0) {
+              arr.forEach(item => {
+                const d = item.date || todayStr();
+                if (!db[d]) db[d] = emptyDay();
+                db[d].pitches.push({
+                  type: item.type || '牛棚',
+                  count: Number(item.pitches || item.count || 0),
+                  rpe: item.rpe || '',
+                  avgV: item.avgVelo || item.avgV || '',
+                  maxV: item.maxVelo || item.maxV || '',
+                  note: item.note || ''
+                });
+              });
+              saveDB();
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+    }
 
-      logs.forEach(item => {
-        const p = Number(item.pitches) || 0;
-        totalPitches += p;
-        if (item.date >= sevenDaysStr) weekPitches += p;
-        if (item.maxVelo && Number(item.maxVelo) > maxVelo) {
-          maxVelo = Number(item.maxVelo);
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function getDay(dateStr) {
+      if (!db[dateStr]) db[dateStr] = emptyDay();
+      return db[dateStr];
+    }
+
+    function curDate() {
+      return document.getElementById('currentDate').value || todayStr();
+    }
+
+    function shiftDate(delta) {
+      const d = new Date(curDate() + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      const next = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      document.getElementById('currentDate').value = next;
+      resetEditForms();
+      loadDay();
+    }
+
+    function switchPage(page) {
+      document.getElementById('page-daily').classList.toggle('active', page === 'daily');
+      document.getElementById('page-stats').classList.toggle('active', page === 'stats');
+      document.getElementById('tab-daily').classList.toggle('active', page === 'daily');
+      document.getElementById('tab-stats').classList.toggle('active', page === 'stats');
+      if (page === 'stats') renderStatsPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 手勢左右滑動切換頁面
+    let touchStartX = 0, touchStartY = 0;
+    document.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 70 && Math.abs(dy) < 55) {
+        if (dx < 0) switchPage('stats');
+        else switchPage('daily');
+      }
+    }, { passive: true });
+
+    function resetEditForms() {
+      editState = { pitch: -1, tech: -1, lift: -1, video: -1 };
+      document.getElementById('pSubmitBtn').textContent = '＋ 新增投球紀錄';
+      document.getElementById('tSubmitBtn').textContent = '＋ 新增技術訓練';
+      document.getElementById('lSubmitBtn').textContent = '＋ 新增重訓項目';
+      document.getElementById('vSubmitBtn').textContent = '＋ 新增影片紀錄';
+    }
+
+    function loadDay() {
+      const day = getDay(curDate());
+      renderPitches(day);
+      renderTechs(day);
+      renderLifts(day);
+      renderVideos(day);
+      loadNutrition(day);
+      renderNutritionAnalysis(day);
+      renderDaySummary(day);
+      renderDailyAI();
+    }
+
+    function renderDaySummary(day) {
+      const totalP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      const parts = [];
+      if (day.pitches.length) parts.push(`投球 ${totalP} 球`);
+      if (day.techs.length) parts.push(`技術 ${day.techs.length} 筆`);
+      if (day.lifts.length) parts.push(`重訓 ${day.lifts.length} 項`);
+      if (day.videos.length) parts.push(`影片 ${day.videos.length} 部`);
+      document.getElementById('daySummaryLine').textContent = parts.length ? `今日紀錄：${parts.join(' · ')}` : '今日尚未有紀錄';
+    }
+
+    // ---- 投球 CRUD ----
+    function savePitch() {
+      const count = document.getElementById('pCount').value;
+      const rpe = document.getElementById('pRpe').value;
+      const item = {
+        type: document.getElementById('pType').value,
+        count: Number(count || 0),
+        rpe: rpe ? Number(rpe) : '',
+        avgV: document.getElementById('pAvgV').value ? Number(document.getElementById('pAvgV').value) : '',
+        maxV: document.getElementById('pMaxV').value ? Number(document.getElementById('pMaxV').value) : '',
+        note: document.getElementById('pNote').value.trim()
+      };
+      const day = getDay(curDate());
+      if (editState.pitch >= 0) {
+        day.pitches[editState.pitch] = item;
+        editState.pitch = -1;
+        document.getElementById('pSubmitBtn').textContent = '＋ 新增投球紀錄';
+        showToast('已更新投球紀錄');
+      } else {
+        day.pitches.push(item);
+        showToast('已新增投球紀錄');
+      }
+      document.getElementById('pCount').value = '';
+      document.getElementById('pRpe').value = '';
+      document.getElementById('pAvgV').value = '';
+      document.getElementById('pMaxV').value = '';
+      document.getElementById('pNote').value = '';
+      saveDB(); loadDay();
+    }
+    function editPitch(idx) {
+      const x = getDay(curDate()).pitches[idx];
+      document.getElementById('pType').value = x.type;
+      document.getElementById('pCount').value = x.count;
+      document.getElementById('pRpe').value = x.rpe;
+      document.getElementById('pAvgV').value = x.avgV;
+      document.getElementById('pMaxV').value = x.maxV;
+      document.getElementById('pNote').value = x.note;
+      editState.pitch = idx;
+      document.getElementById('pSubmitBtn').textContent = '💾 儲存修改（投球）';
+    }
+    function delPitch(idx) {
+      getDay(curDate()).pitches.splice(idx, 1);
+      saveDB(); loadDay();
+    }
+    function renderPitches(day) {
+      const total = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      document.getElementById('pitchCountBadge').textContent = `${day.pitches.length} 筆 / ${total} 球`;
+      document.getElementById('pitchList').innerHTML = day.pitches.map((x, i) => `
+        <div class="item-box">
+          <div class="item-top">
+            <span class="badge">${x.type}</span>
+            <div class="item-actions">
+              <button class="btn-edit" onclick="editPitch(${i})">編輯</button>
+              <button class="btn-danger" onclick="delPitch(${i})">刪除</button>
+            </div>
+          </div>
+          <div class="item-meta">球數 <b>${x.count}</b>${x.rpe ? ` · RPE ${x.rpe}/10` : ''}${x.avgV ? ` · 均速 ${x.avgV}` : ''}${x.maxV ? ` · 極速 ${x.maxV}` : ''}</div>
+          ${x.note ? `<div class="item-note">${escapeHtml(x.note)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ---- 技術訓練 CRUD ----
+    function saveTech() {
+      const item = {
+        type: document.getElementById('tType').value,
+        min: document.getElementById('tMin').value ? Number(document.getElementById('tMin').value) : '',
+        note: document.getElementById('tNote').value.trim()
+      };
+      const day = getDay(curDate());
+      if (editState.tech >= 0) {
+        day.techs[editState.tech] = item;
+        editState.tech = -1;
+        document.getElementById('tSubmitBtn').textContent = '＋ 新增技術訓練';
+        showToast('已更新技術訓練');
+      } else {
+        day.techs.push(item);
+        showToast('已新增技術訓練');
+      }
+      document.getElementById('tMin').value = '';
+      document.getElementById('tNote').value = '';
+      saveDB(); loadDay();
+    }
+    function editTech(idx) {
+      const x = getDay(curDate()).techs[idx];
+      document.getElementById('tType').value = x.type;
+      document.getElementById('tMin').value = x.min;
+      document.getElementById('tNote').value = x.note;
+      editState.tech = idx;
+      document.getElementById('tSubmitBtn').textContent = '💾 儲存修改（技術）';
+    }
+    function delTech(idx) {
+      getDay(curDate()).techs.splice(idx, 1);
+      saveDB(); loadDay();
+    }
+    function renderTechs(day) {
+      document.getElementById('techCountBadge').textContent = `${day.techs.length} 筆`;
+      document.getElementById('techList').innerHTML = day.techs.map((x, i) => `
+        <div class="item-box">
+          <div class="item-top">
+            <span class="badge badge-green">${x.type}</span>
+            <div class="item-actions">
+              <button class="btn-edit" onclick="editTech(${i})">編輯</button>
+              <button class="btn-danger" onclick="delTech(${i})">刪除</button>
+            </div>
+          </div>
+          <div class="item-meta">${x.min ? `時間：<b>${x.min} 分鐘</b>` : '已完成技術練習'}</div>
+          ${x.note ? `<div class="item-note">${escapeHtml(x.note)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ---- 重訓 CRUD ----
+    function saveLift() {
+      const name = document.getElementById('lName').value.trim();
+      if (!name) { showToast('請輸入動作項目'); return; }
+      const item = {
+        phase: document.getElementById('lPhase').value,
+        name,
+        sets: document.getElementById('lSets').value.trim(),
+        reps: document.getElementById('lReps').value.trim(),
+        weight: document.getElementById('lWeight').value.trim(),
+        note: document.getElementById('lNote').value.trim()
+      };
+      const day = getDay(curDate());
+      if (editState.lift >= 0) {
+        day.lifts[editState.lift] = item;
+        editState.lift = -1;
+        document.getElementById('lSubmitBtn').textContent = '＋ 新增重訓項目';
+        showToast('已更新重訓項目');
+      } else {
+        day.lifts.push(item);
+        showToast('已新增重訓項目');
+      }
+      document.getElementById('lName').value = '';
+      document.getElementById('lSets').value = '';
+      document.getElementById('lReps').value = '';
+      document.getElementById('lWeight').value = '';
+      document.getElementById('lNote').value = '';
+      saveDB(); loadDay();
+    }
+    function editLift(idx) {
+      const x = getDay(curDate()).lifts[idx];
+      document.getElementById('lPhase').value = x.phase;
+      document.getElementById('lName').value = x.name;
+      document.getElementById('lSets').value = x.sets;
+      document.getElementById('lReps').value = x.reps;
+      document.getElementById('lWeight').value = x.weight;
+      document.getElementById('lNote').value = x.note;
+      editState.lift = idx;
+      document.getElementById('lSubmitBtn').textContent = '💾 儲存修改（重訓）';
+    }
+    function delLift(idx) {
+      getDay(curDate()).lifts.splice(idx, 1);
+      saveDB(); loadDay();
+    }
+    function renderLifts(day) {
+      document.getElementById('liftCountBadge').textContent = `${day.lifts.length} 項`;
+      document.getElementById('liftList').innerHTML = day.lifts.map((x, i) => `
+        <div class="item-box">
+          <div class="item-top">
+            <span class="badge badge-purple">${x.phase}</span>
+            <div class="item-actions">
+              <button class="btn-edit" onclick="editLift(${i})">編輯</button>
+              <button class="btn-danger" onclick="delLift(${i})">刪除</button>
+            </div>
+          </div>
+          <div class="item-meta"><b>${escapeHtml(x.name)}</b> ${x.weight ? `· ${escapeHtml(x.weight)} kg` : ''} ${x.sets || x.reps ? `· ${x.sets || '?'}組 × ${x.reps || '?'}下` : ''}</div>
+          ${x.note ? `<div class="item-note">${escapeHtml(x.note)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ---- 影片 CRUD ----
+    function previewLocalVideo(e) {
+      const file = e.target.files && e.target.files[0];
+      const wrap = document.getElementById('vLocalPreviewWrap');
+      if (!file) { wrap.innerHTML = ''; return; }
+      if (localPreviewBlobUrl) URL.revokeObjectURL(localPreviewBlobUrl);
+      localPreviewBlobUrl = URL.createObjectURL(file);
+      wrap.innerHTML = `<video controls src="${localPreviewBlobUrl}"></video><div class="muted-small">已載入本機影片：${escapeHtml(file.name)}（重整頁面後不會保留檔案，長期留存建議貼上雲端連結）</div>`;
+    }
+    function saveVideo() {
+      const fileInput = document.getElementById('vFile');
+      const fileName = (fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : '';
+      const title = document.getElementById('vTitle').value.trim() || fileName || '未命名投球影片';
+      const url = document.getElementById('vUrl').value.trim();
+      const note = document.getElementById('vNote').value.trim();
+      const item = { title, url, fileName, note };
+      const day = getDay(curDate());
+      if (editState.video >= 0) {
+        day.videos[editState.video] = item;
+        editState.video = -1;
+        document.getElementById('vSubmitBtn').textContent = '＋ 新增影片紀錄';
+        showToast('已更新影片紀錄');
+      } else {
+        day.videos.push(item);
+        showToast('已新增影片紀錄');
+      }
+      document.getElementById('vTitle').value = '';
+      document.getElementById('vUrl').value = '';
+      document.getElementById('vNote').value = '';
+      fileInput.value = '';
+      document.getElementById('vLocalPreviewWrap').innerHTML = '';
+      saveDB(); loadDay();
+    }
+    function editVideo(idx) {
+      const x = getDay(curDate()).videos[idx];
+      document.getElementById('vTitle').value = x.title;
+      document.getElementById('vUrl').value = x.url;
+      document.getElementById('vNote').value = x.note;
+      editState.video = idx;
+      document.getElementById('vSubmitBtn').textContent = '💾 儲存修改（影片）';
+    }
+    function delVideo(idx) {
+      getDay(curDate()).videos.splice(idx, 1);
+      saveDB(); loadDay();
+    }
+    function renderVideos(day) {
+      document.getElementById('videoCountBadge').textContent = `${day.videos.length} 部`;
+      document.getElementById('videoList').innerHTML = day.videos.map((x, i) => `
+        <div class="item-box">
+          <div class="item-top">
+            <span class="badge badge-yellow">🎥 影片</span>
+            <div class="item-actions">
+              <button class="btn-edit" onclick="editVideo(${i})">編輯</button>
+              <button class="btn-danger" onclick="delVideo(${i})">刪除</button>
+            </div>
+          </div>
+          <div class="item-meta"><b>${escapeHtml(x.title)}</b></div>
+          ${x.url ? `<div><a class="video-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener">🔗 開啟影片連結</a></div>` : ''}
+          ${x.fileName && !x.url ? `<div class="muted-small">本機檔名紀錄：${escapeHtml(x.fileName)}</div>` : ''}
+          ${x.note ? `<div class="item-note">${escapeHtml(x.note)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ---- 營養紀錄 ----
+    function loadNutrition(day) {
+      const n = day.nutrition || emptyDay().nutrition;
+      document.getElementById('nBreak').value = n.breakText || '';
+      document.getElementById('nBreakP').checked = !!n.breakP;
+      document.getElementById('nBreakC').checked = !!n.breakC;
+      document.getElementById('nBreakV').checked = !!n.breakV;
+      document.getElementById('nLunch').value = n.lunchText || '';
+      document.getElementById('nLunchP').checked = !!n.lunchP;
+      document.getElementById('nLunchC').checked = !!n.lunchC;
+      document.getElementById('nLunchV').checked = !!n.lunchV;
+      document.getElementById('nDinner').value = n.dinnerText || '';
+      document.getElementById('nDinnerP').checked = !!n.dinnerP;
+      document.getElementById('nDinnerC').checked = !!n.dinnerC;
+      document.getElementById('nDinnerV').checked = !!n.dinnerV;
+      document.getElementById('nSnack').value = n.snack || '';
+      document.getElementById('nWater').value = n.water || '';
+    }
+    function saveNutrition() {
+      const day = getDay(curDate());
+      day.nutrition = {
+        breakText: document.getElementById('nBreak').value.trim(),
+        breakP: document.getElementById('nBreakP').checked,
+        breakC: document.getElementById('nBreakC').checked,
+        breakV: document.getElementById('nBreakV').checked,
+        lunchText: document.getElementById('nLunch').value.trim(),
+        lunchP: document.getElementById('nLunchP').checked,
+        lunchC: document.getElementById('nLunchC').checked,
+        lunchV: document.getElementById('nLunchV').checked,
+        dinnerText: document.getElementById('nDinner').value.trim(),
+        dinnerP: document.getElementById('nDinnerP').checked,
+        dinnerC: document.getElementById('nDinnerC').checked,
+        dinnerV: document.getElementById('nDinnerV').checked,
+        snack: document.getElementById('nSnack').value.trim(),
+        water: document.getElementById('nWater').value ? Number(document.getElementById('nWater').value) : ''
+      };
+      saveDB();
+      renderNutritionAnalysis(day);
+      renderDailyAI();
+      showToast('已儲存營養紀錄');
+    }
+    function getNutritionGaps(n) {
+      const gaps = [];
+      const pCount = (n.breakP ? 1 : 0) + (n.lunchP ? 1 : 0) + (n.dinnerP ? 1 : 0);
+      const cCount = (n.breakC ? 1 : 0) + (n.lunchC ? 1 : 0) + (n.dinnerC ? 1 : 0);
+      const vCount = (n.breakV ? 1 : 0) + (n.lunchV ? 1 : 0) + (n.dinnerV ? 1 : 0);
+      if (pCount < 3 && (n.breakText || n.lunchText || n.dinnerText)) gaps.push(`蛋白質僅覆蓋 ${pCount}/3 餐（建議每餐皆有優質蛋白以利肌肉修復）`);
+      if (cCount < 2 && (n.breakText || n.lunchText || n.dinnerText)) gaps.push(`碳水覆蓋偏少（${cCount}/3 餐），高強度投球／重訓日容易肝醣補充不足`);
+      if (vCount < 2 && (n.breakText || n.lunchText || n.dinnerText)) gaps.push(`蔬果僅 ${vCount}/3 餐，建議增加深色蔬菜或水果補充微量營養素與抗氧化物質`);
+      if (n.water && n.water < 2000) gaps.push(`飲水量偏低（${n.water} ml），投手建議日常至少 2,500 ml 以上`);
+      return gaps;
+    }
+    function renderNutritionAnalysis(day) {
+      const n = day.nutrition || emptyDay().nutrition;
+      const box = document.getElementById('nutritionAnalysis');
+      if (!n.breakText && !n.lunchText && !n.dinnerText && !n.snack && !n.water) {
+        box.innerHTML = '';
+        return;
+      }
+      const gaps = getNutritionGaps(n);
+      if (gaps.length === 0) {
+        box.innerHTML = `<div class="alert-line alert-ok">✅ 三大營養素與水分覆蓋看起來很均衡！持續維持訓練後補給節奏。</div>`;
+      } else {
+        box.innerHTML = gaps.map(g => `<div class="alert-line alert-warn">⚠️ ${g}</div>`).join('');
+      }
+    }
+
+    // ---- 智慧運科 AI（當日） ----
+    function buildDailyAIAnalysis(day) {
+      const totalP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      const rpes = day.pitches.map(x => Number(x.rpe)).filter(Boolean);
+      const maxRpe = rpes.length ? Math.max(...rpes) : 0;
+      const avgRpe = rpes.length ? (rpes.reduce((a, b) => a + b, 0) / rpes.length).toFixed(1) : 0;
+      const maxV = Math.max(0, ...day.pitches.map(x => Number(x.maxV) || 0));
+      const phases = [...new Set(day.lifts.map(x => x.phase))];
+      const gaps = getNutritionGaps(day.nutrition || emptyDay().nutrition);
+
+      if (totalP === 0 && day.lifts.length === 0 && day.techs.length === 0) {
+        return {
+          evalText: '今日尚無訓練紀錄。若今天為休息日，重點放在睡眠（7–9 小時）、補水與輕度伸展。',
+          nextText: '明天若安排投球，建議從長距離傳接球或低強度牛棚銜接，確認手臂無緊繃再逐步拉高強度。'
+        };
+      }
+
+      const evalParts = [];
+      if (totalP >= 60 || maxRpe >= 8) {
+        evalParts.push(`高負荷投球日（總計 ${totalP} 球，最高 RPE ${maxRpe || '-'}），前臂屈肌群與旋轉袖承受較高離心負荷。`);
+      } else if (totalP > 0) {
+        evalParts.push(`中低量投球日（總計 ${totalP} 球，平均 RPE ${avgRpe || '-'}），適合累積機制穩定度與球路控制。`);
+      }
+      if (maxV > 0) evalParts.push(`今日極速達 ${maxV} km/h。`);
+      if (day.lifts.length > 0) {
+        evalParts.push(`完成 ${day.lifts.length} 項重訓（週期：${phases.join('、')}），留意神經系統與下肢疲勞累積。`);
+      }
+      if (gaps.length > 0) {
+        evalParts.push(`營養面偵測到 ${gaps.length} 項可能缺口，建議睡前補強蛋白質或碳水。`);
+      }
+
+      let nextText = '';
+      if (totalP >= 60 || maxRpe >= 8) {
+        nextText = '隔日建議降量為「恢復日」：以肩胛穩定、胸椎活動度與低強度傳接球為主；若做重訓請避開高強度拉/推，改為主動恢復。';
+      } else if (phases.includes('最大肌力期') || phases.includes('肌肥大期')) {
+        nextText = '隔日投球前請加強髖關節與胸椎動態暖身，避免昨日重訓延遲性痠痛（DOMS）影響動能鏈傳導；若身體感覺得很順可維持中強度技術訓練。';
+      } else {
+        nextText = '隔日可依手臂晨間痠痛感決定強度：無異常緊繃可安排既定技術／牛棚課表，並維持足夠的暖身階梯。';
+      }
+      return { evalText: evalParts.join(' '), nextText };
+    }
+
+    function renderDailyAI() {
+      const day = getDay(curDate());
+      const res = buildDailyAIAnalysis(day);
+      document.getElementById('dailyAIBox').innerHTML = `
+        <h4>📊 當日運動科學評估</h4>
+        <div>${res.evalText}</div>
+        <h4 style="margin-top:8px;">⏭️ 隔日訓練建議</h4>
+        <div>${res.nextText}</div>
+      `;
+    }
+
+    function askDailyAI() {
+      const q = document.getElementById('aiQuestion').value.trim();
+      const box = document.getElementById('aiAnswerBox');
+      if (!q) { showToast('請先輸入你想問的訓練問題'); return; }
+      const day = getDay(curDate());
+      const totalP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      let tip = '建議將此問題搭配下方「複製完整提問去問 AI」，可獲得更個人化的深度解析。';
+      if (/痛|痠|緊|不適|拉傷/.test(q)) {
+        tip = '⚠️ 運科原則：若出現刺痛、關節內痛或球速明顯下降伴隨代償，應立即停止高強度投球並接受專業醫療／防護評估；若僅為肌肉緊繃，可先增加動態暖身、滾筒放鬆與肩胛穩定訓練。';
+      } else if (/牛棚|球速|控球|滑球|變速/.test(q)) {
+        tip = `今日已投 ${totalP} 球。投球前建議確認下肢與胸椎活動度，牛棚中以「單一機制焦點」執行（例如前腳支撐穩定），並記錄 RPE 以便追蹤負荷。`;
+      } else if (/重訓|硬舉|深蹲|課表|恢復/.test(q)) {
+        tip = '投球日與大重量下肢／拉類課表並行時，建議透過 RPE 與向心速度監控疲勞，賽季中維持高張力、低疲勞的課表結構，並確保訓練後蛋白質與碳水補給。';
+      } else if (/吃|飲食|營養|蛋白|水/.test(q)) {
+        tip = '運動後黃金窗口建議補充碳水與蛋白質（例如豆漿／乳清搭配吐司或香蕉），全日分散在 3–5 餐穩定攝取蛋白質，更能支持投手修復與體態維持。';
+      }
+      box.innerHTML = `<div class="ai-box" style="margin-top:8px;"><h4>💡 即時運科參考</h4><div>${tip}</div></div>`;
+    }
+
+    function buildPromptText(dateStr) {
+      const day = getDay(dateStr);
+      const totalP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      const q = document.getElementById('aiQuestion').value.trim();
+      const lines = [
+        `請以專業棒球運動科學與體能教練的角度，幫我評估以下訓練日誌並給出隔日建議：`,
+        `日期：${dateStr}`,
+        `【投球訓練】總計 ${totalP} 球：` + (day.pitches.map(p => `${p.type} ${p.count}球/RPE:${p.rpe}/均:${p.avgV}/極:${p.maxV} (${p.note})`).join('；') || '無'),
+        `【技術訓練】：` + (day.techs.map(t => `${t.type} ${t.min}分 (${t.note})`).join('；') || '無'),
+        `【重量訓練】：` + (day.lifts.map(l => `[${l.phase}] ${l.name} ${l.weight}kg ${l.sets}x${l.reps} (${l.note})`).join('；') || '無'),
+        `【營養攝取】：早(${day.nutrition.breakText}) / 午(${day.nutrition.lunchText}) / 晚(${day.nutrition.dinnerText}) / 補給(${day.nutrition.snack}) / 水(${day.nutrition.water}ml)`,
+        q ? `\n我想額外請問：${q}` : ''
+      ];
+      return lines.join('\n');
+    }
+
+    function copyAIPrompt() {
+      const txt = buildPromptText(curDate());
+      navigator.clipboard.writeText(txt).then(() => showToast('已複製！直接貼上問 AI 即可')).catch(() => showToast('複製失敗，請手動選取'));
+    }
+
+    // ---- PAGE 2: 累積數據與折線圖 ----
+    function setChartMetric(m) {
+      chartMetric = m;
+      document.querySelectorAll('.chart-tab').forEach(b => b.classList.toggle('active', b.dataset.metric === m));
+      renderTrendChart();
+    }
+
+    function getSortedDates() {
+      return Object.keys(db).filter(d => {
+        const x = db[d];
+        return x && (x.pitches.length || x.techs.length || x.lifts.length || x.videos.length || (x.nutrition && (x.nutrition.breakText || x.nutrition.lunchText || x.nutrition.dinnerText)));
+      }).sort();
+    }
+
+    function renderStatsPage() {
+      const dates = getSortedDates();
+      const now = new Date(todayStr() + 'T00:00:00');
+      let p7 = 0, pAll = 0, maxV = 0;
+      const phaseCounts = {};
+      let nutDays = 0, nutGapDays = 0;
+
+      dates.forEach(d => {
+        const day = db[d];
+        const sumP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+        pAll += sumP;
+        const diffDays = (now - new Date(d + 'T00:00:00')) / 86400000;
+        if (diffDays >= 0 && diffDays < 7) p7 += sumP;
+        day.pitches.forEach(x => { if (Number(x.maxV) > maxV) maxV = Number(x.maxV); });
+        day.lifts.forEach(l => { phaseCounts[l.phase] = (phaseCounts[l.phase] || 0) + 1; });
+        const n = day.nutrition || emptyDay().nutrition;
+        if (n.breakText || n.lunchText || n.dinnerText) {
+          nutDays++;
+          if (getNutritionGaps(n).length > 0) nutGapDays++;
         }
       });
 
-      document.getElementById('weekPitches').textContent = weekPitches;
-      document.getElementById('totalPitches').textContent = totalPitches;
-      document.getElementById('maxVelo').textContent = maxVelo > 0 ? maxVelo.toFixed(1) : '-';
+      document.getElementById('stat7Pitches').textContent = p7;
+      document.getElementById('statAllPitches').textContent = pAll;
+      document.getElementById('statMaxVelo').textContent = maxV > 0 ? maxV : '-';
+      document.getElementById('daysCountBadge').textContent = `${dates.length} 天`;
 
-      const listEl = document.getElementById('logList');
-      if (logs.length === 0) {
-        listEl.innerHTML = '<div class="empty">還沒有紀錄，從上面新增第一筆吧。</div>';
-        return;
-      }
+      // 累積 AI 統整
+      const topPhase = Object.entries(phaseCounts).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('overallAIBox').innerHTML = `
+        <h4>🧠 階段性運科統整</h4>
+        <div>• 近 7 天累計投球 <b>${p7} 球</b>，歷史總計 <b>${pAll} 球</b>${maxV > 0 ? `，最高球速紀錄為 <b>${maxV} km/h</b>` : ''}。</div>
+        <div>• 重訓紀錄重點週期：<b>${topPhase ? `${topPhase[0]}（${topPhase[1]} 項次）` : '尚未累積重訓紀錄'}</b>。</div>
+        <div>• 營養追蹤：共記錄 <b>${nutDays} 天</b>飲食，其中 <b>${nutGapDays} 天</b>出現潛在缺口提醒。</div>
+        <div class="muted-small" style="margin-top:6px;">建議每週觀察一次「球數 × RPE」波動，避免單週投球量暴增超過 20–30%，並持續追蹤極速與疲勞的對應關係。</div>
+      `;
 
-      listEl.innerHTML = logs.map(item => {
-        const metrics = [];
-        if (item.pitches) metrics.push(`球數 ${item.pitches}`);
-        if (item.avgVelo) metrics.push(`均速 ${item.avgVelo} km/h`);
-        if (item.maxVelo) metrics.push(`極速 ${item.maxVelo} km/h`);
-        if (item.rpe) metrics.push(`RPE ${item.rpe}/10`);
+      renderTrendChart();
 
+      // 條列式歷史紀錄（最新在最上面）
+      const listHtml = dates.slice().reverse().map(d => {
+        const day = db[d];
+        const sumP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+        const mv = Math.max(0, ...day.pitches.map(x => Number(x.maxV) || 0));
         return `
-          <div class="log-item">
-            <div class="log-header">
-              <div>
-                <strong>${item.date}</strong>
-                <span class="badge">${item.type}</span>
-              </div>
-              <button class="btn-danger" onclick="deleteLog(${item.id})">刪除</button>
+          <div class="item-box" style="cursor:pointer;" onclick="jumpToDate('${d}')">
+            <div class="item-top">
+              <b style="color:var(--accent);">${d}</b>
+              <span class="muted-small">點此編輯 ▸</span>
             </div>
-            ${metrics.length ? `<div class="log-meta">${metrics.join(' · ')}</div>` : ''}
-            ${item.notes ? `<div class="log-notes">${escapeHtml(item.notes)}</div>` : ''}
+            <div class="item-meta">
+              投球 <b>${sumP}</b> 球${mv > 0 ? `（極速 ${mv}）` : ''} · 技術 ${day.techs.length} · 重訓 ${day.lifts.length} 項 · 影片 ${day.videos.length}
+            </div>
           </div>
         `;
       }).join('');
+      document.getElementById('historyList').innerHTML = listHtml || `<div class="muted-small" style="text-align:center; padding:12px;">目前尚無歷史紀錄</div>`;
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function jumpToDate(d) {
+      document.getElementById('currentDate').value = d;
+      resetEditForms();
+      loadDay();
+      switchPage('daily');
     }
 
-    window.deleteLog = function(id) {
-      if (!confirm('確定要刪除這筆紀錄嗎？')) return;
-      logs = logs.filter(item => item.id !== id);
-      saveLogs();
-    };
+    function renderTrendChart() {
+      const canvas = document.getElementById('trendChart');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
 
-    document.getElementById('logForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const newLog = {
-        id: Date.now(),
-        date: document.getElementById('date').value,
-        type: document.getElementById('type').value,
-        pitches: document.getElementById('pitches').value,
-        rpe: document.getElementById('rpe').value,
-        avgVelo: document.getElementById('avgVelo').value,
-        maxVelo: document.getElementById('maxVeloInput').value,
-        notes: document.getElementById('notes').value.trim()
-      };
-      logs.push(newLog);
-      saveLogs();
-      e.target.reset();
-      dateInput.value = new Date().toISOString().split('T')[0];
-    });
+      const dates = getSortedDates().slice(-14);
+      const points = dates.map(d => {
+        const day = db[d];
+        let v = 0;
+        if (chartMetric === 'pitches') v = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+        else if (chartMetric === 'maxV') v = Math.max(0, ...day.pitches.map(x => Number(x.maxV) || 0));
+        else {
+          const rs = day.pitches.map(x => Number(x.rpe)).filter(Boolean);
+          v = rs.length ? +(rs.reduce((a, b) => a + b, 0) / rs.length).toFixed(1) : 0;
+        }
+        return { label: d.slice(5), val: v };
+      });
 
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      if (logs.length === 0) {
-        alert('目前沒有資料可以匯出。');
+      if (points.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('尚無足夠資料繪製折線圖', W / 2, H / 2);
         return;
       }
-      const headers = ['日期', '類型', '球數', '均速(km/h)', '最高球速(km/h)', 'RPE', '備註'];
-      const rows = logs.map(l => [
-        l.date, l.type, l.pitches, l.avgVelo, l.maxVelo, l.rpe,
-        `"${(l.notes || '').replace(/"/g, '""')}"`
-      ].join(','));
-      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `pitcher_logs_${new Date().toISOString().split('T')[0]}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
 
-    render();
+      const padL = 40, padR = 20, padT = 22, padB = 28;
+      const maxVal = Math.max(10, ...points.map(p => p.val)) * 1.15;
+      const minVal = 0;
+      const innerW = W - padL - padR;
+      const innerH = H - padT - padB;
+
+      // 格線
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (innerH / 4) * i;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        const labelVal = Math.round(maxVal - (maxVal - minVal) * (i / 4));
+        ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(labelVal, padL - 6, y + 4);
+      }
+
+      // 折線
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      points.forEach((p, idx) => {
+        const x = padL + (points.length === 1 ? innerW / 2 : (innerW / (points.length - 1)) * idx);
+        const y = padT + innerH - ((p.val - minVal) / (maxVal - minVal)) * innerH;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 節點與文字
+      points.forEach((p, idx) => {
+        const x = padL + (points.length === 1 ? innerW / 2 : (innerW / (points.length - 1)) * idx);
+        const y = padT + innerH - ((p.val - minVal) / (maxVal - minVal)) * innerH;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f1f5f9'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+        if (p.val > 0) ctx.fillText(p.val, x, y - 9);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(p.label, x, H - 8);
+      });
+    }
+
+    function copySummaryPrompt() {
+      const dates = getSortedDates().slice(-14);
+      const summary = dates.map(d => {
+        const day = db[d];
+        const sumP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+        const mv = Math.max(0, ...day.pitches.map(x => Number(x.maxV) || 0));
+        return `${d}: 球數${sumP}, 極速${mv || '-'}, 重訓${day.lifts.length}項, 技術${day.techs.length}筆`;
+      }).join('\n');
+      const txt = `請以棒球運動科學教練角度，統整我最近 ${dates.length} 天的訓練負荷趨勢與下一步調整建議：\n${summary}`;
+      navigator.clipboard.writeText(txt).then(() => showToast('已複製累積總覽提問')).catch(() => showToast('複製失敗'));
+    }
+
+    function exportCSV() {
+      const rows = [['日期', '類別', '項目', '數值/重量', '組數/球數', 'RPE', '備註']];
+      getSortedDates().forEach(d => {
+        const day = db[d];
+        day.pitches.forEach(p => rows.push([d, '投球', p.type, p.maxV || '', p.count, p.rpe, p.note]));
+        day.techs.forEach(t => rows.push([d, '技術', t.type, `${t.min}分`, '', '', t.note]));
+        day.lifts.forEach(l => rows.push([d, `重訓-${l.phase}`, l.name, `${l.weight}kg`, `${l.sets}x${l.reps}`, '', l.note]));
+        day.videos.forEach(v => rows.push([d, '影片', v.title, v.url || v.fileName, '', '', v.note]));
+      });
+      const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pitcher-log-${todayStr()}.csv`;
+      a.click();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // 初始化
+    loadDB();
+    document.getElementById('currentDate').value = todayStr();
+    loadDay();
   </script>
 </body>
 </html>
