@@ -580,8 +580,8 @@
             <div>
               <label>模型選擇</label>
               <select id="geminiModelSelect">
-                <option value="gemini-2.5-flash">gemini-2.5-flash（推薦，速度快）</option>
-                <option value="gemini-2.5-pro">gemini-2.5-pro（深度分析）</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推薦，速度快）</option>
+                <option value="gemini-3.5-flash">gemini-3.5-flash（標準分析）</option>
               </select>
             </div>
             <div style="display:flex; align-items:flex-end; gap:6px;">
@@ -665,6 +665,7 @@
     const OLD_KEY_CANDIDATES = ['pitcherLogs', 'pitcher_logs', 'logs'];
     const GEMINI_KEY_STORAGE = 'pitcher_gemini_api_key';
     const GEMINI_MODEL_STORAGE = 'pitcher_gemini_model';
+    const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
     let db = {};
     let chartMetric = 'pitches';
     let editState = { pitch: -1, tech: -1, lift: -1, video: -1 };
@@ -1134,7 +1135,11 @@
 
     function syncGeminiSettingsUI() {
       const key = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-      const model = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+      const storedModel = localStorage.getItem(GEMINI_MODEL_STORAGE);
+      const model = (storedModel === 'gemini-3.5-flash-lite' || storedModel === 'gemini-3.5-flash')
+        ? storedModel
+        : DEFAULT_GEMINI_MODEL;
+      localStorage.setItem(GEMINI_MODEL_STORAGE, model);
       document.getElementById('geminiApiKeyInput').value = key;
       document.getElementById('geminiModelSelect').value = model;
       const statusEl = document.getElementById('geminiKeyStatus');
@@ -1252,7 +1257,10 @@
 
     async function callGeminiAdvice(dateStr, day, userQuestion) {
       const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-      const model = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+      const storedModel = localStorage.getItem(GEMINI_MODEL_STORAGE);
+      const model = (storedModel === 'gemini-3.5-flash-lite' || storedModel === 'gemini-3.5-flash')
+        ? storedModel
+        : DEFAULT_GEMINI_MODEL;
       if (!apiKey) return null;
 
       const gaps = getNutritionGaps(day.nutrition || emptyDay().nutrition);
