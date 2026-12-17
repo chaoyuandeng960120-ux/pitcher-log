@@ -44,21 +44,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 10px;
     }
     .header h1 {
       margin: 0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 6px;
     }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .btn-ghost {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--accent);
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
@@ -116,6 +123,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 10px;
     }
     .card-title {
@@ -171,6 +179,7 @@
       cursor: pointer;
       transition: 0.15s;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #082f49; }
     .btn-primary:active { background: var(--accent-dark); }
     .btn-sub {
@@ -252,6 +261,7 @@
       margin-top: 10px;
       font-size: 13px;
       line-height: 1.6;
+      white-space: pre-line;
     }
     .ai-box h4 {
       margin: 0 0 6px 0;
@@ -260,6 +270,13 @@
       display: flex;
       align-items: center;
       gap: 5px;
+    }
+    .gemini-panel {
+      background: #0d1424;
+      border: 1px dashed #334e80;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
     }
     .alert-line {
       padding: 7px 10px;
@@ -288,7 +305,7 @@
       margin-top: 8px;
     }
     canvas { width: 100%; height: 190px; display: block; }
-    .chart-tabs { display: flex; gap: 6px; }
+    .chart-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .chart-tab {
       background: #0d1424;
       border: 1px solid var(--border);
@@ -316,16 +333,10 @@
       pointer-events: none;
       transition: 0.25s;
       z-index: 99;
+      max-width: 90vw;
+      text-align: center;
     }
     .toast.show { opacity: 1; }
-    .section-toggle {
-      font-size: 12px;
-      color: var(--accent);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
     .muted-small { font-size: 11px; color: var(--muted); }
   </style>
 </head>
@@ -333,7 +344,12 @@
   <div class="header">
     <div class="header-top">
       <h1>⚾ 投手訓練與運科日誌</h1>
-      <button class="btn-ghost" onclick="exportCSV()">匯出 CSV</button>
+      <div class="header-actions">
+        <button class="btn-ghost" onclick="exportBackupJSON()">匯出備份</button>
+        <button class="btn-ghost" onclick="triggerImportJSON()">匯入備份</button>
+        <button class="btn-ghost" onclick="exportCSV()">匯出 CSV</button>
+        <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" onchange="handleImportJSON(event)" />
+      </div>
     </div>
     <div class="tabs">
       <button class="tab-btn active" id="tab-daily" onclick="switchPage('daily')">📝 當日整合紀錄</button>
@@ -551,15 +567,38 @@
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">🧠 智慧運動科學 AI（當日評估 & 隔日建議）</h3>
-          <button class="btn-sub" onclick="renderDailyAI()">重新分析</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sub" onclick="toggleGeminiSettings()">🔑 API 設定</button>
+            <button class="btn-sub" onclick="renderDailyAI()">重新分析</button>
+          </div>
         </div>
+
+        <div class="gemini-panel" id="geminiSettingsPanel" style="display:none;">
+          <label>Gemini API Key（僅存於此裝置瀏覽器，不會寫入公開程式碼）</label>
+          <input type="password" id="geminiApiKeyInput" placeholder="貼上你的 Gemini API Key" />
+          <div class="grid-2" style="margin-top:8px; margin-bottom:6px;">
+            <div>
+              <label>模型選擇</label>
+              <select id="geminiModelSelect">
+                <option value="gemini-2.5-flash">gemini-2.5-flash（推薦，速度快）</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro（深度分析）</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:6px;">
+              <button class="btn btn-primary" style="padding:8px;" onclick="saveGeminiSettings()">儲存設定</button>
+              <button class="btn-sub" style="padding:8px;" onclick="clearGeminiSettings()">清除</button>
+            </div>
+          </div>
+          <div class="muted-small" id="geminiKeyStatus">尚未設定 API Key（目前即時建議使用內建規則備援）</div>
+        </div>
+
         <div id="dailyAIBox" class="ai-box"></div>
         <div class="field" style="margin-top:12px;">
           <label>額外詢問 AI 訓練問題（會自動結合今日與近期數據）</label>
           <textarea id="aiQuestion" placeholder="例：明天要投牛棚，今天做完重訓下肢有點緊，暖身要怎麼調整？"></textarea>
         </div>
         <div class="grid-2">
-          <button class="btn btn-primary" onclick="askDailyAI()">獲得即時運科建議</button>
+          <button class="btn btn-primary" id="askAiBtn" onclick="askDailyAI()">獲得即時運科建議</button>
           <button class="btn btn-sub" onclick="copyAIPrompt()">複製完整提問去問 AI</button>
         </div>
         <div id="aiAnswerBox"></div>
@@ -624,6 +663,8 @@
   <script>
     const STORAGE_KEY = 'pitcher_log_v2_days';
     const OLD_KEY_CANDIDATES = ['pitcherLogs', 'pitcher_logs', 'logs'];
+    const GEMINI_KEY_STORAGE = 'pitcher_gemini_api_key';
+    const GEMINI_MODEL_STORAGE = 'pitcher_gemini_model';
     let db = {};
     let chartMetric = 'pitches';
     let editState = { pitch: -1, tech: -1, lift: -1, video: -1 };
@@ -638,7 +679,7 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1800);
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
 
     function emptyDay() {
@@ -656,12 +697,27 @@
       };
     }
 
+    function normalizeDay(rawDay) {
+      const base = emptyDay();
+      if (!rawDay || typeof rawDay !== 'object') return base;
+      return {
+        pitches: Array.isArray(rawDay.pitches) ? rawDay.pitches : [],
+        techs: Array.isArray(rawDay.techs) ? rawDay.techs : [],
+        lifts: Array.isArray(rawDay.lifts) ? rawDay.lifts : [],
+        videos: Array.isArray(rawDay.videos) ? rawDay.videos : [],
+        nutrition: { ...base.nutrition, ...(rawDay.nutrition || {}) }
+      };
+    }
+
     function loadDB() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        try { db = JSON.parse(raw) || {}; } catch (e) { db = {}; }
+        try {
+          const parsed = JSON.parse(raw) || {};
+          db = {};
+          Object.keys(parsed).forEach(k => { db[k] = normalizeDay(parsed[k]); });
+        } catch (e) { db = {}; }
       }
-      // 嘗試自動匯入第一版舊紀錄（若有）
       if (Object.keys(db).length === 0) {
         for (const k of OLD_KEY_CANDIDATES) {
           const oldRaw = localStorage.getItem(k);
@@ -720,7 +776,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 手勢左右滑動切換頁面
     let touchStartX = 0, touchStartY = 0;
     document.addEventListener('touchstart', e => {
       touchStartX = e.changedTouches[0].screenX;
@@ -815,7 +870,7 @@
       document.getElementById('pitchList').innerHTML = day.pitches.map((x, i) => `
         <div class="item-box">
           <div class="item-top">
-            <span class="badge">${x.type}</span>
+            <span class="badge">${escapeHtml(x.type)}</span>
             <div class="item-actions">
               <button class="btn-edit" onclick="editPitch(${i})">編輯</button>
               <button class="btn-danger" onclick="delPitch(${i})">刪除</button>
@@ -865,7 +920,7 @@
       document.getElementById('techList').innerHTML = day.techs.map((x, i) => `
         <div class="item-box">
           <div class="item-top">
-            <span class="badge badge-green">${x.type}</span>
+            <span class="badge badge-green">${escapeHtml(x.type)}</span>
             <div class="item-actions">
               <button class="btn-edit" onclick="editTech(${i})">編輯</button>
               <button class="btn-danger" onclick="delTech(${i})">刪除</button>
@@ -926,13 +981,13 @@
       document.getElementById('liftList').innerHTML = day.lifts.map((x, i) => `
         <div class="item-box">
           <div class="item-top">
-            <span class="badge badge-purple">${x.phase}</span>
+            <span class="badge badge-purple">${escapeHtml(x.phase)}</span>
             <div class="item-actions">
               <button class="btn-edit" onclick="editLift(${i})">編輯</button>
               <button class="btn-danger" onclick="delLift(${i})">刪除</button>
             </div>
           </div>
-          <div class="item-meta"><b>${escapeHtml(x.name)}</b> ${x.weight ? `· ${escapeHtml(x.weight)} kg` : ''} ${x.sets || x.reps ? `· ${x.sets || '?'}組 × ${x.reps || '?'}下` : ''}</div>
+          <div class="item-meta"><b>${escapeHtml(x.name)}</b> ${x.weight ? `· ${escapeHtml(x.weight)} kg` : ''} ${x.sets || x.reps ? `· ${escapeHtml(x.sets || '?')}組 × ${escapeHtml(x.reps || '?')}下` : ''}</div>
           ${x.note ? `<div class="item-note">${escapeHtml(x.note)}</div>` : ''}
         </div>
       `).join('');
@@ -1065,11 +1120,52 @@
       if (gaps.length === 0) {
         box.innerHTML = `<div class="alert-line alert-ok">✅ 三大營養素與水分覆蓋看起來很均衡！持續維持訓練後補給節奏。</div>`;
       } else {
-        box.innerHTML = gaps.map(g => `<div class="alert-line alert-warn">⚠️ ${g}</div>`).join('');
+        box.innerHTML = gaps.map(g => `<div class="alert-line alert-warn">⚠️ ${escapeHtml(g)}</div>`).join('');
       }
     }
 
-    // ---- 智慧運科 AI（當日） ----
+    // ---- Gemini API 設定與即時運科 AI ----
+    function toggleGeminiSettings() {
+      const panel = document.getElementById('geminiSettingsPanel');
+      const willOpen = panel.style.display === 'none';
+      panel.style.display = willOpen ? 'block' : 'none';
+      if (willOpen) syncGeminiSettingsUI();
+    }
+
+    function syncGeminiSettingsUI() {
+      const key = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      const model = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+      document.getElementById('geminiApiKeyInput').value = key;
+      document.getElementById('geminiModelSelect').value = model;
+      const statusEl = document.getElementById('geminiKeyStatus');
+      if (key.trim()) {
+        statusEl.textContent = `✅ 已儲存本機 API Key（模型：${model}），提問將直接連線 Gemini`;
+        statusEl.style.color = '#86efac';
+      } else {
+        statusEl.textContent = '尚未設定 API Key（目前即時建議使用內建規則備援）';
+        statusEl.style.color = '#94a3b8';
+      }
+    }
+
+    function saveGeminiSettings() {
+      const key = document.getElementById('geminiApiKeyInput').value.trim();
+      const model = document.getElementById('geminiModelSelect').value;
+      if (!key) {
+        showToast('請先輸入 Gemini API Key');
+        return;
+      }
+      localStorage.setItem(GEMINI_KEY_STORAGE, key);
+      localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+      syncGeminiSettingsUI();
+      showToast('已儲存 Gemini 設定');
+    }
+
+    function clearGeminiSettings() {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      syncGeminiSettingsUI();
+      showToast('已清除本機 API Key');
+    }
+
     function buildDailyAIAnalysis(day) {
       const totalP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
       const rpes = day.pitches.map(x => Number(x.rpe)).filter(Boolean);
@@ -1116,29 +1212,136 @@
       const res = buildDailyAIAnalysis(day);
       document.getElementById('dailyAIBox').innerHTML = `
         <h4>📊 當日運動科學評估</h4>
-        <div>${res.evalText}</div>
+        <div>${escapeHtml(res.evalText)}</div>
         <h4 style="margin-top:8px;">⏭️ 隔日訓練建議</h4>
-        <div>${res.nextText}</div>
+        <div>${escapeHtml(res.nextText)}</div>
       `;
     }
 
-    function askDailyAI() {
+    function buildRuleFallbackTip(q, day) {
+      const totalP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      if (/痛|痠|緊|不適|拉傷/.test(q)) {
+        return '⚠️ 運科原則：若出現刺痛、關節內痛或球速明顯下降伴隨代償，應立即停止高強度投球並接受專業醫療／防護評估；若僅為肌肉緊繃，可先增加動態暖身、滾筒放鬆與肩胛穩定訓練。';
+      }
+      if (/牛棚|球速|控球|滑球|變速/.test(q)) {
+        return `今日已投 ${totalP} 球。投球前建議確認下肢與胸椎活動度，牛棚中以「單一機制焦點」執行（例如前腳支撐穩定），並記錄 RPE 以便追蹤負荷。`;
+      }
+      if (/重訓|硬舉|深蹲|課表|恢復/.test(q)) {
+        return '投球日與大重量下肢／拉類課表並行時，建議透過 RPE 與向心速度監控疲勞，賽季中維持高張力、低疲勞的課表結構，並確保訓練後蛋白質與碳水補給。';
+      }
+      if (/吃|飲食|營養|蛋白|水/.test(q)) {
+        return '運動後黃金窗口建議補充碳水與蛋白質（例如豆漿／乳清搭配吐司或香蕉），全日分散在 3–5 餐穩定攝取蛋白質，更能支持投手修復與體態維持。';
+      }
+      return '建議補充更具體的身體感受、球數或明日課表安排；若已設定 Gemini API Key，系統會直接送出完整今日數據與問題進行分析。';
+    }
+
+    function buildRecentContextText(targetDate, maxDays = 5) {
+      const dates = getSortedDates()
+        .filter(d => d < targetDate)
+        .slice(-maxDays);
+      if (!dates.length) return '無近期歷史紀錄';
+      return dates.map(d => {
+        const day = db[d];
+        const sumP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
+        const rpes = day.pitches.map(x => Number(x.rpe)).filter(Boolean);
+        const maxRpe = rpes.length ? Math.max(...rpes) : '-';
+        const mv = Math.max(0, ...day.pitches.map(x => Number(x.maxV) || 0));
+        return `- ${d}：投球 ${sumP} 球（最高 RPE ${maxRpe}、極速 ${mv || '-'}）、重訓 ${day.lifts.length} 項、技術 ${day.techs.length} 筆`;
+      }).join('\n');
+    }
+
+    async function callGeminiAdvice(dateStr, day, userQuestion) {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      const model = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+      if (!apiKey) return null;
+
+      const gaps = getNutritionGaps(day.nutrition || emptyDay().nutrition);
+      const recentText = buildRecentContextText(dateStr, 5);
+      const prompt = [
+        buildPromptText(dateStr),
+        `【營養缺口提醒】：${gaps.length ? gaps.join('；') : '無明顯缺口'}`,
+        `【近 5 個有紀錄訓練日摘要】：\n${recentText}`,
+        `請針對「今日負荷與恢復狀態」、「營養與隔日調整」以及「選手提問」給出具體、務實、條列清楚的繁體中文運科建議（避免空泛套話，若涉及疼痛不適請提醒先評估風險）。`
+      ].join('\n\n');
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{
+              text: '你是一位專精棒球投手生物力學、投球負荷管理、肌力與體能週期化以及運動營養的運科教練。請以繁體中文回答，語氣專業、清晰、可直接落地執行。'
+            }]
+          },
+          contents: [{
+            role: 'user',
+            parts: [{ text: prompt }]
+          }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `Gemini API 錯誤（HTTP ${res.status}）`);
+      }
+
+      const text = data?.candidates?.[0]?.content?.parts
+        ?.map(p => p.text || '')
+        .join('')
+        .trim();
+
+      if (!text) throw new Error('Gemini 未回傳有效內容');
+      return { text, model };
+    }
+
+    async function askDailyAI() {
       const q = document.getElementById('aiQuestion').value.trim();
       const box = document.getElementById('aiAnswerBox');
+      const btn = document.getElementById('askAiBtn');
       if (!q) { showToast('請先輸入你想問的訓練問題'); return; }
-      const day = getDay(curDate());
-      const totalP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
-      let tip = '建議將此問題搭配下方「複製完整提問去問 AI」，可獲得更個人化的深度解析。';
-      if (/痛|痠|緊|不適|拉傷/.test(q)) {
-        tip = '⚠️ 運科原則：若出現刺痛、關節內痛或球速明顯下降伴隨代償，應立即停止高強度投球並接受專業醫療／防護評估；若僅為肌肉緊繃，可先增加動態暖身、滾筒放鬆與肩胛穩定訓練。';
-      } else if (/牛棚|球速|控球|滑球|變速/.test(q)) {
-        tip = `今日已投 ${totalP} 球。投球前建議確認下肢與胸椎活動度，牛棚中以「單一機制焦點」執行（例如前腳支撐穩定），並記錄 RPE 以便追蹤負荷。`;
-      } else if (/重訓|硬舉|深蹲|課表|恢復/.test(q)) {
-        tip = '投球日與大重量下肢／拉類課表並行時，建議透過 RPE 與向心速度監控疲勞，賽季中維持高張力、低疲勞的課表結構，並確保訓練後蛋白質與碳水補給。';
-      } else if (/吃|飲食|營養|蛋白|水/.test(q)) {
-        tip = '運動後黃金窗口建議補充碳水與蛋白質（例如豆漿／乳清搭配吐司或香蕉），全日分散在 3–5 餐穩定攝取蛋白質，更能支持投手修復與體態維持。';
+
+      const dateStr = curDate();
+      const day = getDay(dateStr);
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+
+      if (!apiKey) {
+        const tip = buildRuleFallbackTip(q, day);
+        box.innerHTML = `
+          <div class="ai-box" style="margin-top:8px;">
+            <h4>💡 即時運科參考（內建規則備援）</h4>
+            <div>${escapeHtml(tip)}</div>
+            <div class="muted-small" style="margin-top:6px;">提示：點選右上角「🔑 API 設定」填入 Gemini API Key，即可改由 Gemini 結合完整當日數據分析回答。</div>
+          </div>
+        `;
+        return;
       }
-      box.innerHTML = `<div class="ai-box" style="margin-top:8px;"><h4>💡 即時運科參考</h4><div>${tip}</div></div>`;
+
+      btn.disabled = true;
+      btn.textContent = 'Gemini 分析中...';
+      box.innerHTML = `<div class="ai-box" style="margin-top:8px;"><h4>🧠 Gemini 運科分析中...</h4><div class="muted-small">正在整合 ${escapeHtml(dateStr)} 訓練、重訓、營養與近期負荷數據...</div></div>`;
+
+      try {
+        const result = await callGeminiAdvice(dateStr, day, q);
+        box.innerHTML = `
+          <div class="ai-box" style="margin-top:8px;">
+            <h4>🤖 Gemini 即時運科建議（${escapeHtml(result.model)}）</h4>
+            <div>${escapeHtml(result.text)}</div>
+          </div>
+        `;
+      } catch (err) {
+        const fallback = buildRuleFallbackTip(q, day);
+        box.innerHTML = `
+          <div class="ai-box" style="margin-top:8px;">
+            <h4>⚠️ Gemini 連線失敗，已改用內建規則建議</h4>
+            <div class="muted-small" style="margin-bottom:6px; color:#fca5a5;">錯誤原因：${escapeHtml(err.message || '未知錯誤')}</div>
+            <div>${escapeHtml(fallback)}</div>
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '獲得即時運科建議';
+      }
     }
 
     function buildPromptText(dateStr) {
@@ -1203,27 +1406,25 @@
       document.getElementById('statMaxVelo').textContent = maxV > 0 ? maxV : '-';
       document.getElementById('daysCountBadge').textContent = `${dates.length} 天`;
 
-      // 累積 AI 統整
       const topPhase = Object.entries(phaseCounts).sort((a, b) => b[1] - a[1])[0];
       document.getElementById('overallAIBox').innerHTML = `
         <h4>🧠 階段性運科統整</h4>
         <div>• 近 7 天累計投球 <b>${p7} 球</b>，歷史總計 <b>${pAll} 球</b>${maxV > 0 ? `，最高球速紀錄為 <b>${maxV} km/h</b>` : ''}。</div>
-        <div>• 重訓紀錄重點週期：<b>${topPhase ? `${topPhase[0]}（${topPhase[1]} 項次）` : '尚未累積重訓紀錄'}</b>。</div>
+        <div>• 重訓紀錄重點週期：<b>${topPhase ? `${escapeHtml(topPhase[0])}（${topPhase[1]} 項次）` : '尚未累積重訓紀錄'}</b>。</div>
         <div>• 營養追蹤：共記錄 <b>${nutDays} 天</b>飲食，其中 <b>${nutGapDays} 天</b>出現潛在缺口提醒。</div>
         <div class="muted-small" style="margin-top:6px;">建議每週觀察一次「球數 × RPE」波動，避免單週投球量暴增超過 20–30%，並持續追蹤極速與疲勞的對應關係。</div>
       `;
 
       renderTrendChart();
 
-      // 條列式歷史紀錄（最新在最上面）
       const listHtml = dates.slice().reverse().map(d => {
         const day = db[d];
         const sumP = day.pitches.reduce((s, x) => s + (Number(x.count) || 0), 0);
         const mv = Math.max(0, ...day.pitches.map(x => Number(x.maxV) || 0));
         return `
-          <div class="item-box" style="cursor:pointer;" onclick="jumpToDate('${d}')">
+          <div class="item-box" style="cursor:pointer;" onclick="jumpToDate('${escapeHtml(d)}')">
             <div class="item-top">
-              <b style="color:var(--accent);">${d}</b>
+              <b style="color:var(--accent);">${escapeHtml(d)}</b>
               <span class="muted-small">點此編輯 ▸</span>
             </div>
             <div class="item-meta">
@@ -1275,7 +1476,6 @@
       const innerW = W - padL - padR;
       const innerH = H - padT - padB;
 
-      // 格線
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
@@ -1286,7 +1486,6 @@
         ctx.fillText(labelVal, padL - 6, y + 4);
       }
 
-      // 折線
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -1297,7 +1496,6 @@
       });
       ctx.stroke();
 
-      // 節點與文字
       points.forEach((p, idx) => {
         const x = padL + (points.length === 1 ? innerW / 2 : (innerW / (points.length - 1)) * idx);
         const y = padT + innerH - ((p.val - minVal) / (maxVal - minVal)) * innerH;
@@ -1320,6 +1518,71 @@
       }).join('\n');
       const txt = `請以棒球運動科學教練角度，統整我最近 ${dates.length} 天的訓練負荷趨勢與下一步調整建議：\n${summary}`;
       navigator.clipboard.writeText(txt).then(() => showToast('已複製累積總覽提問')).catch(() => showToast('複製失敗'));
+    }
+
+    // ---- 匯出／匯入備份（JSON）與 CSV ----
+    function exportBackupJSON() {
+      const payload = {
+        app: 'pitcher-log',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        days: db
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pitcher-log-backup-${todayStr()}.json`;
+      a.click();
+      showToast('已匯出完整 JSON 備份檔');
+    }
+
+    function triggerImportJSON() {
+      const input = document.getElementById('importJsonInput');
+      input.value = '';
+      input.click();
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const incomingDays = parsed && parsed.days && typeof parsed.days === 'object' ? parsed.days : parsed;
+          if (!incomingDays || typeof incomingDays !== 'object' || Array.isArray(incomingDays)) {
+            showToast('備份檔格式不正確');
+            return;
+          }
+
+          const overwrite = confirm('要「完全覆蓋」目前裝置上的紀錄嗎？\n\n按「確定」＝完全覆蓋\n按「取消」＝與現有紀錄合併');
+          const nextDB = overwrite ? {} : { ...db };
+          let count = 0;
+
+          Object.keys(incomingDays).forEach(dateKey => {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+            nextDB[dateKey] = normalizeDay(incomingDays[dateKey]);
+            count++;
+          });
+
+          if (count === 0) {
+            showToast('備份檔中沒有可用的日期紀錄');
+            return;
+          }
+
+          db = nextDB;
+          saveDB();
+          resetEditForms();
+          loadDay();
+          if (document.getElementById('page-stats').classList.contains('active')) {
+            renderStatsPage();
+          }
+          showToast(`已${overwrite ? '覆蓋' : '合併'}匯入 ${count} 天紀錄`);
+        } catch (err) {
+          showToast('讀取備份檔失敗，請確認是否為有效的 JSON 檔');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     }
 
     function exportCSV() {
@@ -1345,6 +1608,7 @@
 
     // 初始化
     loadDB();
+    syncGeminiSettingsUI();
     document.getElementById('currentDate').value = todayStr();
     loadDay();
   </script>
